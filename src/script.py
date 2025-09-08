@@ -168,21 +168,36 @@ def fetch_page(session: requests.Session, page: int, logger: logging.Logger, max
 
 """ Runner section """
 def main():
+    # Instructions and user input
+    print("\nWelcome to the Registroaziende Scraper!\n")
+    print("This tool will scrape company data from 'registroaziende.it'.")
+    print("It will collect the information and save it into a CSV file.")
+    
+    # Wait for user to press Enter to continue
+    input("Press Enter to start scraping...")
+
+    # Ask for start and end page
+    start_page = int(input(f"Enter the start page (default {DEFAULT_START}): ") or DEFAULT_START)
+    end_page = int(input(f"Enter the end page (default {DEFAULT_END}): ") or DEFAULT_END)
+
+    # Ask for output file name
+    file_name = input(f"Enter the output CSV file name (default {DEFAULT_OUT}): ") or DEFAULT_OUT
+
+    # Argument parsing (CLI arguments)
     parser = argparse.ArgumentParser(description="Scrape registroaziende.it (ATECO 52.29.1) pages to CSV.")
-    parser.add_argument("--start", type=int, default=DEFAULT_START, help="Start page (default: 1)")
-    parser.add_argument("--end", type=int, default=DEFAULT_END, help="End page (default: 80)")
-    parser.add_argument("--out", type=str, default=DEFAULT_OUT, help="Output CSV path")
     parser.add_argument("--log", type=str, default="scraper.log", help="Log file path (rotating)")
     args = parser.parse_args()
 
+    # Setup logging
     logger = setup_logging(args.log)
 
+    # Start scraping
     console.rule("[bold magenta] Scraper — Let’s go! ")
-    logger.info("Starting scraper | pages: %s → %s | output: %s", args.start, args.end, args.out)
+    logger.info("Starting scraper | pages: %s → %s | output: %s", start_page, end_page, file_name)
 
     all_rows: List[Dict] = []
     with requests.Session() as s:
-        for page in track(range(args.start, args.end + 1), description="Scraping pages"):
+        for page in track(range(start_page, end_page + 1), description="Scraping pages"):
             html = fetch_page(s, page, logger)
             if html is None:
                 logger.error("Failed to fetch page %s — skipping.", page)
@@ -199,26 +214,28 @@ def main():
             logger.debug("Sleeping %.2fs", sleep_s)
             time.sleep(sleep_s)
 
+    # Saving data into CSV
     df = pd.DataFrame(all_rows)
-    df.to_csv(args.out, index=False, encoding="utf-8-sig")
+    df.to_csv(file_name, index=False, encoding="utf-8-sig")
 
+    # Completion message
     console.rule("[green] Done!")
     table = Table(title="Summary", show_lines=True)
     table.add_column("Rows", justify="right")
     table.add_column("Output File", justify="left", style="cyan")
     table.add_column("Log File", justify="left", style="magenta")
-    table.add_row(str(len(df)), args.out, args.log)
+    table.add_row(str(len(df)), file_name, args.log)
     console.print(table)
 
-    logger.info("Finished. Rows: %s | CSV: %s | Log: %s", len(df), args.out, args.log)
+    logger.info("Finished. Rows: %s | CSV: %s | Log: %s", len(df), file_name, args.log)
 
 
 if __name__ == "__main__":
     main()
-    
-    
+
+
 """
 sample command:
-    python script.py --start 1 --end 80 --out {file_name}.csv
+    python script.py --log scraper.log
 
 """
