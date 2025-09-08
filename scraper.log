@@ -83,3 +83,10 @@
 2025-09-08 21:04:15,716 | INFO | agency-scraper | Parsed 20 rows on page 79.
 2025-09-08 21:04:19,259 | INFO | agency-scraper | Parsed 10 rows on page 80.
 2025-09-08 21:04:20,344 | INFO | agency-scraper | Finished. Rows: 1570 | CSV: registroaziende_52_29_1.csv | Log: scraper.log
+2025-09-08 21:57:14,830 | INFO | agency-scraper | Starting scraper | pages: 1 → 5 | output: test
+2025-09-08 21:57:19,615 | INFO | agency-scraper | Parsed 20 rows on page 1.
+2025-09-08 21:57:21,286 | INFO | agency-scraper | Parsed 20 rows on page 2.
+2025-09-08 21:57:24,167 | INFO | agency-scraper | Parsed 20 rows on page 3.
+2025-09-08 21:57:27,895 | INFO | agency-scraper | Parsed 20 rows on page 4.
+2025-09-08 21:57:33,096 | INFO | agency-scraper | Parsed 20 rows on page 5.
+2025-09-08 21:57:34,213 | INFO | agency-scraper | Finished. Rows: 100 | CSV: test | Log: scraper.log
